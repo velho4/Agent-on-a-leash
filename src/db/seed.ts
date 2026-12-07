@@ -22,7 +22,7 @@ type SeedUser = {
 const SEED_USERS: SeedUser[] = [
   {
     handle: "june",
-    name: "Akupunktio- ja kiinalainen hoito Sini / Yulan Niu",
+    name: "Acupuncture and Chinese treatment Maya King",
     bio: "Akupunktiota, guashaa, kiinalaista hierontaa ja kuivakuppausta Helsingissä. Hoitoja antaa perinteisen kiinalaisen lääketieteen kouluttaja Yulan Niu.",
     location: "Runeberginkatu 26, 00100 Helsinki",
     website: "kiinalainenhoito.fi",
