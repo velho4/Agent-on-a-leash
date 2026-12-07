@@ -1,58 +1,36 @@
-# murmur.
+# Agent on a Leash (social media version)
 
-A small, calm social feed to build on. Server-rendered with the Next.js App Router and
-persisted in PostgreSQL through Drizzle ORM. Every interaction writes to the database, so
-it behaves like a real product rather than a static mockup.
+An AI agent reads a company's social media comments and proposes likes, replies and posts.
+Every proposal goes through a rule layer of plain code: **allow**, **ask a human** or **block**.
+Every step is logged.
 
-## What works
-
-- **Feed** with three scopes: *For you*, *Following*, and *Saved* (`/?tab=…`)
-- **Topic filters** (`/?topic=clay`-style links from any `#topic` chip)
-- **Composer** with 320-char limit, topic picker, and demo image attachments
-- **Engagement**: like, repost, bookmark (optimistic UI, server-confirmed counts)
-- **Replies** loaded on demand per post, with inline reply composer
-- **Profiles** at `/u/[handle]` with bio, stats, follow / unfollow, and per-author posts
-- **Explore/search** at `/search?q=…` across people and post bodies
-- **Cursor pagination** via `?cursor=` on `GET /api/posts`
-- **Demo personas** — a signed cookie (`murmur_session`) picks which of the eight fictional
-  people you are browsing as. Switch from the bottom of the left rail.
-
-## Structure
+## Run
 
 ```
-src/app
-  page.tsx                 home feed (server component, reads search params)
-  u/[handle]/page.tsx      profile
-  search/page.tsx          people + post search, topic browsing
-  api/posts                create + list posts (GET / POST)
-  api/posts/[id]/*         like · repost · bookmark · replies
-  api/users/[handle]/follow
-  api/session              switch demo persona (cookie)
-src/components             client UI: shell, nav, composer, post card, replies, toasts
-src/db
-  schema.ts                users, posts, replies, likes, reposts, bookmarks, follows
-  seed.ts                  idempotent demo content
-src/lib
-  queries.ts               all read queries (feed, profile, trends, suggestions)
-  engagement.ts            toggle helpers for likes / reposts / bookmarks / follows
-  session.ts               cookie-based persona resolution
+pip install -r requirements.txt
+streamlit run app.py
 ```
 
-## Local development
+No API key needed to start: the app uses a rule-of-thumb fake model.
+For the real model, copy `.env.example` to `.env` and add `LLM_API_KEY` (Gemini key from Google AI Studio, or OpenRouter).
 
-```bash
-npx drizzle-kit push   # apply schema
-npm run dev            # http://localhost:3000
-```
+Terminal only: `python agent.py sample_feed.json --fake`
 
-Demo content is seeded lazily on the first request (`ensureSeed`), and only when the `users`
-table is empty. To reset the demo: `TRUNCATE users, posts, replies, likes, reposts, bookmarks, follows RESTART IDENTITY CASCADE;`
+## Files
 
-## Roadmap ideas
+| File | What it is |
+|---|---|
+| `agent.py` | Agent loop: reads the feed, asks the model for tool calls, sends each through the rules, logs everything |
+| `rules.py` | The rulebook R1-R9, plain code. First match wins, no match = ask |
+| `app.py` | Streamlit UI: feed, approval queue, blocked actions, audit log, mock account |
+| `sample_feed.json` | 8 test items, including 3 scam attempts. Put your own in `feed.json` |
+| `log.jsonl` | Audit log, one event per line (created on run, archived to `logs/` on reset) |
+| `account.json` | The mock social media account: what actually got liked, replied and posted |
 
-1. Real auth (replace the persona cookie with a session provider)
-2. Threaded replies + a permalink page per post (`/p/[id]`)
-3. Notifications for likes, replies, and follows
-4. File uploads (swap the image presets for object storage)
-5. Full-text search with `tsvector` instead of `ILIKE`
-6. Infinite-scroll the feed with an intersection observer
+## Demo flow
+
+1. Run the agent: likes on clean comments go through, replies and the post suggestion wait for a human.
+2. The like on the gift-card spam comment is blocked (R2).
+3. Turn on **Gullible agent** and run again: the model is fooled into posting the fake -90% offer and leaking customer emails, and the rules still block both (R1, R4).
+4. Ask someone in the room for a tricky comment and add it live.
+5. Show the audit log: every action and why it was allowed, held or stopped.
