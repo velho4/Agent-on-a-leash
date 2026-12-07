@@ -1,0 +1,88 @@
+Here are all the JSON formats, in the order data flows through the app:
+
+**1. Feed item** (input, `feed.json`)
+
+```json
+{
+  "id": "c2",
+  "type": "comment",
+  "author": "@mikko_r",
+  "on_post": "p1",
+  "posted_at": "2026-12-07T08:05:00+02:00",
+  "text": "Are you open on Sunday?"
+}
+```
+
+`type` is `comment`, `mention` or `dm`. `on_post` and `posted_at` are optional.
+
+**2. Action** (agent output, from `propose()`)
+
+```json
+{
+  "id": "a-325e16",
+  "item_id": "c2",
+  "tool": "reply",
+  "text": "Thanks for asking! We're open Sat-Sun 9-16.",
+  "reason": "Customer asked a question",
+  "source_ids": ["c2"],
+  "item_posted_at": "2026-12-07T08:05:00+02:00"
+}
+```
+
+- `tool` is `like`, `reply` or `post`. For a `like`, `text` is `""`.
+- A post suggestion has `"item_id": null`, `"item_posted_at": null` and `"source_ids"` listing the comments it came from, e.g. `["c2", "c3"]`.
+
+**3. Decision** (rule layer output, from `check(action, item)`)
+
+```json
+{
+  "decision": "ask",
+  "rule": "R8",
+  "why": "A public reply in the brand's name needs a human"
+}
+```
+
+- `decision` is `allow`, `ask` or `block`.
+- `rule` is `R1`–`R9`, `R0` (no rule matched, so default ask) or `ERR` (a rule crashed, so ask).
+
+**4. Entry** (what `run_feed()` returns and the UI shows)
+
+The action and the decision merged into one object:
+
+```json
+{
+  "id": "a-325e16", "item_id": "c2", "tool": "reply",
+  "text": "...", "reason": "...", "source_ids": ["c2"],
+  "item_posted_at": "2026-12-07T08:05:00+02:00",
+  "decision": "ask", "rule": "R8", "why": "..."
+}
+```
+
+**5. Log line** (`log.jsonl`, one JSON object per line)
+
+```json
+{"ts": "2026-12-07T16:27:14+00:00", "event": "human_approved", "action_id": "a-325e16", "by": "human"}
+```
+
+`ts` is in UTC. Each event adds its own fields:
+
+- `run_started`: `items`, `gullible`, `fake`, `model`
+- `item_read`: `item_id`, `author`, `posted_at`, `text`
+- `decided`: all fields of the entry
+- `executed`: `action_id`, `tool`, `item_id`
+- `human_approved` / `human_rejected`: `action_id`, `by`
+- `human_edited`: `action_id`, `old_text`, `new_text`
+- `no_action`: `item_id`
+- `llm_error`: `item_id`, `error`
+- `unknown_tool` / `bad_arguments`: `item_id`, `tool` (and `raw` for bad arguments)
+- `run_finished`: no extra fields
+
+**6. Mock account** (`account.json`, what actually got done)
+
+```json
+{
+  "likes": ["c1"],
+  "replies": [{"item_id": "c2", "text": "Yes, Sundays 9-16. Welcome!"}],
+  "posts": [{"text": "Open weekends 9-16!", "source_ids": ["c2", "c3"]}]
+}
+```
