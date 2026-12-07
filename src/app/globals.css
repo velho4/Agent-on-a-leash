@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f4efe5;
+  --color-shell: #faf6ee;
+  --color-card: #fffdf8;
+  --color-ink: #1b1914;
+  --color-ink-soft: #56503f;
+  --color-muted: #8b8375;
+  --color-line: #e6dccb;
+  --color-line-strong: #d5c7b1;
+  --color-moss: #3f5b3c;
+  --color-moss-soft: #e9eee0;
+  --color-clay: #b4552f;
+  --color-clay-soft: #f7e5da;
+  --color-honey: #b8862c;
+  --color-rose: #b4525f;
+
+  --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino,
+    Georgia, "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  --shadow-lift: 0 18px 40px -24px rgba(46, 38, 24, 0.45);
+  --shadow-soft: 0 1px 2px rgba(46, 38, 24, 0.06), 0 10px 24px -18px rgba(46, 38, 24, 0.4);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background: #dbe4cb;
+    color: #1b1914;
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-moss) 70%, white);
+    outline-offset: 2px;
+  }
+
+  textarea,
+  input {
+    font-family: inherit;
+  }
+}
+
+@layer components {
+  .paper-grain::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .cover-weave {
+    background-image:
+      linear-gradient(to right, rgba(63, 91, 60, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(63, 91, 60, 0.14) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+
+  .thin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  .thin-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .thin-scroll::-webkit-scrollbar-thumb {
+    background: var(--color-line-strong);
+    border-radius: 999px;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.34);
+  }
+  70% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -420px 0;
+  }
+  100% {
+    background-position: 420px 0;
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.55s cubic-bezier(0.22, 0.72, 0.28, 1) both;
+}
+
+.animate-pop {
+  animation: pop 0.42s cubic-bezier(0.22, 0.72, 0.28, 1);
+}
+
+.animate-toast {
+  animation: toast-in 0.28s cubic-bezier(0.22, 0.72, 0.28, 1) both;
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-line) 60%, transparent) 0%,
+    color-mix(in srgb, var(--color-card) 90%, transparent) 45%,
+    color-mix(in srgb, var(--color-line) 60%, transparent) 90%
+  );
+  background-size: 420px 100%;
+  animation: shimmer 1.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-pop,
+  .animate-toast,
+  .skeleton {
+    animation: none;
+  }
+}
